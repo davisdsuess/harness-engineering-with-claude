@@ -92,9 +92,12 @@ if [[ $LIVE -eq 1 ]]; then
   log "$sys: live run against the API (separate data dir data_live/)"
   rm -rf data_live && mkdir -p data_live && cp data/warm.sqlite data_live/warm.sqlite
   mkdir -p "$E/live"
+  # The project's default (claude-sonnet-4-5-20250929) has been retired; pick a current model
+  # through the env var the client already reads, without touching the reference code.
+  LIVE_MODEL="${S4_LIVE_MODEL:-${CLAUDE_MODEL:-claude-sonnet-4-6}}"
   {
-    evidence_header "$sys" "run-shift LIVE (model: ${CLAUDE_MODEL:-${ANTHROPIC_MODEL:-claude-sonnet-4-5-20250929}})"
-    "$PY" -m shift_monitor run-shift --shift C --warm-db data_live/warm.sqlite \
+    evidence_header "$sys" "run-shift LIVE (model: $LIVE_MODEL)"
+    CLAUDE_MODEL="$LIVE_MODEL" "$PY" -m shift_monitor run-shift --shift C --warm-db data_live/warm.sqlite \
       --hot-state data_live/hot_state.json --scratchpad data_live/shift_scratchpad.jsonl \
       --since "$SINCE" 2>&1
   } 2>&1 | scrub > "$E/live/shift_run.log"

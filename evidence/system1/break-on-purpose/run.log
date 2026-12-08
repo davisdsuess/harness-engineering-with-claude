@@ -1,0 +1,27 @@
+################################################################################
+# System 1: Insurance Claims Intake Agent (stop_reason-driven agentic loop)
+# Evidence : python -m claims_intake.run --fixture xtra_01_three_incidents_one_call xtra_02_unknown_policy 
+# Source   : upstream/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercises/03-dynamic-decomposition/solution
+# Commit   : b929b84 (udacity/cd15315-Claude-AI-Engineer-Harness-Engineering)
+# Work dir : work/system1
+# Python   : 3.13.0
+# Host     : Darwin arm64
+# When     : 2026-12-08T14:38:58Z
+################################################################################
+
+$ python -m claims_intake.run --fixture xtra_01_three_incidents_one_call xtra_02_unknown_policy 
+
+run_dir: <repo>/work/system1/runs/20261208_153858
+[xtra_01_three_incidents_one_call] policy=POL-1008 expected=escalated
+  → outcome=escalated turns=3 clarifications=0 tokens=9499/649 est=$0.0127
+summary: <repo>/work/system1/runs/20261208_153858/summary.md
+total estimated cost: $0.0127
+# exit code: 0
+
+run_dir: <repo>/work/system1/runs/20261208_153908
+[xtra_02_unknown_policy] policy=POL-9999 expected=escalated
+  → outcome=escalated turns=2 clarifications=0 tokens=6208/468 est=$0.0085
+summary: <repo>/work/system1/runs/20261208_153908/summary.md
+total estimated cost: $0.0085
+# exit code: 0
+

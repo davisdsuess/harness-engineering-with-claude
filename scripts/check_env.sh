@@ -25,4 +25,4 @@ if [[ "$key" == voc-* && -z "${ANTHROPIC_BASE_URL:-}" ]]; then
   exit 1
 fi
 model="${CLAUDE_MODEL:-${ANTHROPIC_MODEL:-}}"
-echo "Model       : ${model:-defaults (S1/S2: claude-haiku-4-5-20251001, S4 live: claude-sonnet-4-5-20250929)}"
+echo "Model       : ${model:-defaults (S1/S2: claude-haiku-4-5-20251001, S4 live: claude-sonnet-4-6 (S4_LIVE_MODEL))}"

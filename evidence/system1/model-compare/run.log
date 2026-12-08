@@ -1,0 +1,34 @@
+################################################################################
+# System 1: Insurance Claims Intake Agent (stop_reason-driven agentic loop)
+# Evidence : python -m claims_intake.run --all --model claude-sonnet-4-6
+# Source   : upstream/Build a Claims Intake Agent with a stop_reason-Driven Loop/exercises/03-dynamic-decomposition/solution
+# Commit   : b929b84 (udacity/cd15315-Claude-AI-Engineer-Harness-Engineering)
+# Work dir : work/system1
+# Python   : 3.13.0
+# Host     : Darwin arm64
+# When     : 2026-12-08T14:36:47Z
+################################################################################
+
+$ python -m claims_intake.run --all --model claude-sonnet-4-6
+
+run_dir: <repo>/work/system1/runs/20261208_153647
+[claim_01_kitchen_fire] policy=POL-1001 expected=routed
+  → outcome=escalated turns=2 clarifications=0 tokens=6291/530 est=$0.0268
+[claim_02_stolen_bike] policy=POL-1007 expected=routed
+  → outcome=escalated turns=2 clarifications=0 tokens=6057/350 est=$0.0234
+[claim_03_water_damage] policy=POL-1004 expected=routed
+  → outcome=routed turns=8 clarifications=1 tokens=29731/1256 est=$0.1080
+[claim_04_neighbor_injury] policy=POL-1002 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=18901/1107 est=$0.0733
+[claim_05_auto_collision] policy=POL-1003 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=19042/1085 est=$0.0734
+[claim_06_low_confidence_escalation] policy=POL-1008 expected=escalated
+  → outcome=escalated turns=3 clarifications=0 tokens=9736/850 est=$0.0420
+[claim_07_tree_falls_on_car] policy=POL-1005 expected=routed
+  → outcome=escalated turns=2 clarifications=0 tokens=6218/466 est=$0.0256
+[claim_08_minor_porch_damage] policy=POL-1006 expected=routed
+  → outcome=routed turns=5 clarifications=0 tokens=18437/962 est=$0.0697
+summary: <repo>/work/system1/runs/20261208_153647/summary.md
+total estimated cost: $0.4423
+# exit code: 0
+

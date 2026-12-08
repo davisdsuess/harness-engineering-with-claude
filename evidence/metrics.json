@@ -6,9 +6,9 @@
       "line": "30 passed in 0.25s"
     },
     "system2": {
-      "passed": 28,
-      "skipped": 2,
-      "line": "28 passed, 2 skipped in 0.30s"
+      "passed": 30,
+      "skipped": 0,
+      "line": "30 passed in 4.22s"
     },
     "system3": {
       "passed": 35,
@@ -19,6 +19,225 @@
       "passed": 33,
       "skipped": 0,
       "line": "33 passed in 0.19s"
+    }
+  },
+  "s1": {
+    "run_id": "20261208_153355",
+    "model": "claude-haiku-4-5-20251001",
+    "n": 8,
+    "routed": 4,
+    "escalated": 4,
+    "total_cost": "$0.1280",
+    "featured": {
+      "claim": "claim_03_water_damage",
+      "stop_seq": "`tool_use` → `tool_use` → `tool_use` → `end_turn`",
+      "turns": 4,
+      "tool_turns": "t1 tool_use [lookup_policy]; t2 tool_use [record_claim_fact, record_claim_fact, record_claim_fact, request_clarification]; t3 tool_use [record_claim_fact, record_claim_fact]; t4 end_turn",
+      "outcome": "escalated",
+      "outcome_phrase": "was escalated by the deterministic backstop",
+      "claim_type": "",
+      "severity": "-",
+      "input_tokens": 13088,
+      "output_tokens": 675,
+      "cost": "$0.0165",
+      "first_input": 2776,
+      "last_input": 3822,
+      "input_share": "95%",
+      "clarification_sentence": "The model called `request_clarification` at turn 2 before `classify_claim`: dynamic decomposition, not a fixed chain."
+    },
+    "claim07_sentence": "never reached a classification in run `20261208_153355`: the model stopped before `classify_claim` and the backstop escalated it, so the descriptions never got the chance to decide it.",
+    "longest": {
+      "claim": "claim_02_stolen_bike",
+      "turns": 5
+    },
+    "cap": 5,
+    "cap_truncated": 0,
+    "cap_truncated_list": "none",
+    "clarified": "`claim_03_water_damage`",
+    "clarified_n": 1,
+    "backstop_n": 4,
+    "backstop_list": "`claim_01_kitchen_fire`, `claim_03_water_damage`, `claim_06_low_confidence_escalation`, `claim_07_tree_falls_on_car`",
+    "routed_match": 4,
+    "model_escalated_n": 0,
+    "backstop_sentence": "The deterministic backstop fired for claim_01_kitchen_fire, claim_03_water_damage, claim_06_low_confidence_escalation, claim_07_tree_falls_on_car: the model ended its turn without a terminal tool and code escalated it.",
+    "escalated_list": "`claim_01_kitchen_fire`, `claim_03_water_damage`, `claim_06_low_confidence_escalation`, `claim_07_tree_falls_on_car`",
+    "vs_readme": "the README sample expects 7 routed / 1 escalated at ≈ $0.05 on Haiku 4.5; my run produced 4 routed / 4 escalated at $0.1280 on `claude-haiku-4-5-20251001`",
+    "mismatch_sentence": "`claim_01_kitchen_fire`, `claim_03_water_damage`, `claim_07_tree_falls_on_car` ended differently than their fixtures expect (see `summary.md`).",
+    "c": {
+      "claim_01_kitchen_fire": {
+        "outcome": "escalated",
+        "claim_type": "",
+        "severity": "-",
+        "turns": 2,
+        "cost": "$0.0087",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `end_turn`"
+      },
+      "claim_02_stolen_bike": {
+        "outcome": "routed",
+        "claim_type": "theft",
+        "severity": "low",
+        "turns": 5,
+        "cost": "$0.0207",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `tool_use` → `tool_use` → `tool_use` → `end_turn`"
+      },
+      "claim_03_water_damage": {
+        "outcome": "escalated",
+        "claim_type": "",
+        "severity": "-",
+        "turns": 4,
+        "cost": "$0.0165",
+        "clarifications": 1,
+        "stop_seq": "`tool_use` → `tool_use` → `tool_use` → `end_turn`"
+      },
+      "claim_04_neighbor_injury": {
+        "outcome": "routed",
+        "claim_type": "liability",
+        "severity": "high",
+        "turns": 5,
+        "cost": "$0.0222",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `tool_use` → `tool_use` → `tool_use` → `end_turn`"
+      },
+      "claim_05_auto_collision": {
+        "outcome": "routed",
+        "claim_type": "auto",
+        "severity": "high",
+        "turns": 4,
+        "cost": "$0.0201",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `tool_use` → `tool_use` → `end_turn`"
+      },
+      "claim_06_low_confidence_escalation": {
+        "outcome": "escalated",
+        "claim_type": "",
+        "severity": "-",
+        "turns": 3,
+        "cost": "$0.0117",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `tool_use` → `end_turn`"
+      },
+      "claim_07_tree_falls_on_car": {
+        "outcome": "escalated",
+        "claim_type": "",
+        "severity": "-",
+        "turns": 2,
+        "cost": "$0.0086",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `end_turn`"
+      },
+      "claim_08_minor_porch_damage": {
+        "outcome": "routed",
+        "claim_type": "property_damage",
+        "severity": "low",
+        "turns": 4,
+        "cost": "$0.0196",
+        "clarifications": 0,
+        "stop_seq": "`tool_use` → `tool_use` → `tool_use` → `end_turn`"
+      }
+    },
+    "table": "| claim_01_kitchen_fire | escalated |  | - | 2 | 0 | 6373 | 468 | $0.0087 |\n| claim_02_stolen_bike | routed | theft | low | 5 | 0 | 16890 | 755 | $0.0207 |\n| claim_03_water_damage | escalated |  | - | 4 | 1 | 13088 | 675 | $0.0165 |\n| claim_04_neighbor_injury | routed | liability | high | 5 | 0 | 17678 | 901 | $0.0222 |\n| claim_05_auto_collision | routed | auto | high | 4 | 0 | 15199 | 985 | $0.0201 |\n| claim_06_low_confidence_escalation | escalated |  | - | 3 | 0 | 9327 | 466 | $0.0117 |\n| claim_07_tree_falls_on_car | escalated |  | - | 2 | 0 | 6286 | 471 | $0.0086 |\n| claim_08_minor_porch_damage | routed | property_damage | low | 4 | 0 | 14833 | 953 | $0.0196 |",
+    "compare": {
+      "model": "claude-sonnet-4-6",
+      "run_id": "20261208_153647",
+      "routed": 4,
+      "escalated": 4,
+      "avg_turns": "4.0",
+      "base_avg_turns": "3.6",
+      "total_cost": "$0.4423",
+      "diff_claims": "`claim_02_stolen_bike`, `claim_03_water_damage`",
+      "clarified_n": 1,
+      "backstop_n": 4,
+      "model_escalated_n": 0
+    },
+    "bop": {
+      "xtra_01_three_incidents_one_call": {
+        "outcome": "escalated",
+        "turns": 3,
+        "clarifications": 0,
+        "lookup_calls": 1,
+        "tool_turns": "t1 tool_use [lookup_policy]; t2 tool_use [record_claim_fact, record_claim_fact, record_claim_fact, record_claim_fact, record_claim_fact, record_claim_fact]; t3 end_turn",
+        "reason": "model ended its turn without a terminal action (deterministic backstop)",
+        "cost": "$0.0127",
+        "by": "the deterministic backstop"
+      },
+      "xtra_02_unknown_policy": {
+        "outcome": "escalated",
+        "turns": 2,
+        "clarifications": 0,
+        "lookup_calls": 1,
+        "tool_turns": "t1 tool_use [lookup_policy, record_claim_fact, record_claim_fact, record_claim_fact, record_claim_fact, record_claim_fact]; t2 end_turn",
+        "reason": "model ended its turn without a terminal action (deterministic backstop)",
+        "cost": "$0.0085",
+        "by": "the deterministic backstop",
+        "verdict": "It did not retry blindly, but it did not call `escalate_to_human` either: it ended its turn and the backstop in `run.py` escalated the claim."
+      }
+    },
+    "all": {
+      "claim_runs": 18,
+      "escalations": 10,
+      "backstop": 10,
+      "model_escalations": 0,
+      "min_turns": 2,
+      "max_turns": 8,
+      "max_claim": "claim_03_water_damage",
+      "max_model": "claude-sonnet-4-6",
+      "cap_truncated": 1,
+      "max_tokens_stops": 0
+    },
+    "diag": {
+      "claim_01_kitchen_fire": {
+        "outcome": "escalated",
+        "backstop": true,
+        "question": "Now, to assess the severity of your claim, I need to get a rough estimate of the damage. Can you give me an approximate dollar amount for the repairs needed to the charred cabinets and smoke-damaged walls and ceiling?"
+      },
+      "claim_06_low_confidence_escalation": {
+        "outcome": "escalated",
+        "backstop": true,
+        "question": "Is anyone injured, or are you aware of any injuries to yourself, a household member, or a third party (such as your neighbor)?"
+      },
+      "claim_07_tree_falls_on_car": {
+        "outcome": "escalated",
+        "backstop": true,
+        "question": "Can you give me an estimate of the total repair cost for the hood and windshield damage to your car?** This will help me assess severity and get your claim to the right adjuster."
+      }
+    },
+    "variance_sentence": "Re-running `claim_07_tree_falls_on_car` for `system1/diagnostics/final_text.md` reproduced `escalated`."
+  },
+  "s2": {
+    "run_id": "20261208-153547",
+    "model": "claude-haiku-4-5-20251001",
+    "methodology": "Anthropic messages.count_tokens endpoint (model-authoritative)",
+    "baseline": 38708,
+    "assembled": 16936,
+    "pct": 56.25,
+    "case_facts": 204,
+    "refund": 405,
+    "subscription": 556,
+    "active": 15789,
+    "active_share": "93%",
+    "refund_in": 12334,
+    "subscription_in": 11475,
+    "saved": 21772,
+    "eval_passed": 6,
+    "eval_n": 6,
+    "eval_failed": "none",
+    "control_regressed": "Q6",
+    "control_held": "Q1",
+    "control_sentence": "Q6 regressed without the block while Q1 still passed: the summaries happened to keep Q1's answer, so for Q1 the block is a cheaper second path, for Q6 it is the only one.",
+    "control_rows": "| Q1 | PASS | PASS | According to the context provided, the refund amount processed for order ORD-77310 was **$22.14**.  This refund was for damaged items (flour |\n   | Q6 | PASS | FAIL | Based on the conversation context provided, there is **no structured status token recorded in the case record** for the payment-method updat |",
+    "eval_rows": "| Q1 | PASS | `22.14` | According to the case facts provided, the refund amount processed for order ORD-77310 was **$22.14**. |\n| Q2 | PASS | `duplicate` | According to the case facts provided, the customer's subscription (SUB-22119) was cancelled due to a **duplicate charge**.  Specifically, th |\n| Q3 | PASS | `AVS_MISMATCH` | According to the case facts provided, the failure code on the current payment-method update is **AVS_MISMATCH**.  This was confirmed in Turn |\n| Q4 | PASS | `7782` | The last-4 of the new card the customer is trying to add is **7782**.  This is a Visa card with an expiration date of September 2027 (09/27) |\n| Q5 | PASS | `prorated` | According to the case facts provided, yes. The customer's subscription (SUB-22119) was cancelled with a prorated refund of $9.19 for 15 unus |\n| Q6 | PASS | `in_progress` | According to the case facts provided, the structured status of the payment-method update issue is:  **`payment_update_status`: in_progress** |",
+    "q6_full_answer": "According to the case facts provided, the structured status of the payment-method update issue is:  **`payment_update_status`: in_progress**",
+    "q5_answer": "According to the case facts provided, yes. The customer's subscription (SUB-22119) was cancelled with a prorated refund of $9.19 for 15 unus",
+    "q5_caveat": "One caveat about the scoring: Q5 counts as passed because the answer contains `prorated`, but it opens with \"yes\", although the subscription summary says the refunds were only \"initiated and queued\" (5–7 business days). Substring grading cannot tell a right answer from a wrong one that uses the right word.",
+    "cf_input_tokens": 39209,
+    "spend": "$0.2080",
+    "vs_readme": "README sample run: 47144 → 20350 tokens (56.83%, heuristic counter)",
+    "position": {
+      "full": "6/6",
+      "middle": "6/6",
+      "stripped": "5/6"
     }
   },
   "s3": {
@@ -43,13 +262,25 @@
     "pad_after_fork": "1",
     "pad_after_merge": "5",
     "fork_checks": "6/6",
-    "pitfall_count": "0"
+    "pitfall_count": "0",
+    "live": {
+      "bytes": "491",
+      "summary": "**Report Generated:** 2026-04-29T12:05:28Z (end of first on-call period)",
+      "model": "claude-sonnet-4-6",
+      "alerts": 0,
+      "thresholds": 0,
+      "diag_stop": "max_tokens",
+      "diag_json": "no",
+      "diag_retry_tokens": "4096",
+      "diag_retry_stop": "max_tokens",
+      "diag_retry_json": "no"
+    }
   },
   "env": {
     "os": "Darwin 27.2.0 (arm64)",
     "python": "3.13.0",
-    "models": "none yet (only offline systems have run)",
-    "spend": "$0 so far (System 3 and the offline System 4 run need no API)",
+    "models": "`claude-haiku-4-5-20251001`, `claude-sonnet-4-6`",
+    "spend": "≈ $1.1134 estimated from token counts (System 1 $0.1280, System 1 model comparison $0.4423, System 1 xtra_01_three_incidents_one_call $0.0127, System 1 xtra_02_unknown_policy $0.0085, System 2 $0.2080, System 2 position experiment $0.3139). Not metered by the runners: the live System 4 shift and the two diagnostic scripts (a few cents). System 3 and the offline System 4 run cost $0",
     "author": "⟦your name⟧",
     "date": "2026-12-08"
   }

@@ -40,31 +40,34 @@ It also does more than the assignment asks: GitHub Actions CI, a brief that fill
 
 | Step | What | Needs API key | State |
 |---|---|:-:|:-:|
-| Task 1 | 4 environments + 4 test suites (30 / 30 / 35 / 33) | no | ✅ done, see `evidence/system*/pytest.log` |
-| Task 2 | System 1: claims intake agent, 8 fixtures | **yes** | ⏳ `make system1` |
-| Task 3 | System 2: context strategy + eval + control | **yes** | ⏳ `make system2` |
-| Task 4 | System 3: Claude Code config validator | no | ✅ done |
-| Task 5 | System 4: orchestrated shift (recorded response) | no | ✅ done |
-| Task 6 | Evidence, one folder per system | no | ✅ structure in place |
-| Task 7 | Reflection brief | partly | 🟡 Systems 3, 4 and Part 2/3 cite real runs; System 1/2 numbers render as `⟦pending⟧` until their runs exist |
-| Extras | model comparison, hard claims, position test, live shift | **yes** | ⏳ `make experiments` |
+| Task 1 | 4 environments + 4 test suites (30 / 30 / 35 / 33) | no | ✅ `evidence/system*/pytest.log` |
+| Task 2 | System 1: claims intake agent, 8 fixtures | yes | ✅ `evidence/system1/run/` |
+| Task 3 | System 2: context strategy + eval + control | yes | ✅ `evidence/system2/run/` |
+| Task 4 | System 3: Claude Code config validator | no | ✅ `evidence/system3/` |
+| Task 5 | System 4: orchestrated shift (recorded response) | no | ✅ `evidence/system4/` |
+| Task 6 | Evidence, one folder per system | no | ✅ |
+| Task 7 | Reflection brief | – | ✅ [`reflection-brief.md`](reflection-brief.md), every number filled from the evidence |
+| Extras | model comparison, hard claims, position test, live shift, two diagnostics | yes | ✅ |
 
 > System 2 reports **28 passed, 2 skipped** until it has run once: its last two tests audit the run's own `budget.json`. `make system2` re-runs the suite afterwards and saves the 30-passed log.
 
 ## Results at a glance
 
-Numbers from the evidence in this repo (offline runs, Python 3.13, macOS arm64; CI repeats them on Linux with Python 3.10 and 3.12):
+Numbers from the evidence in this repo (runs of 2026-12-08, Python 3.13, macOS arm64, Udacity/Vocareum endpoint; CI repeats the offline part on Linux with Python 3.10 and 3.12). `evidence/METRICS.md` lists every number the brief cites.
 
 | | Result | Evidence |
 |---|---|---|
-| Tests | System 1 **30 passed** · System 2 **28 passed, 2 skipped** (→ 30 after its run) · System 3 **35 passed** · System 4 **33 passed** | `evidence/system*/pytest.log` |
+| Tests | System 1 **30** · System 2 **30** (28 + 2 skipped before its run) · System 3 **35** · System 4 **33**, all passed | `evidence/system*/pytest.log` |
+| System 1 | 8/8 claims end routed or escalated: **4 routed** (all with the fixture's expected type and severity), **4 escalated**, $0.128 on Haiku 4.5 | `evidence/system1/run/summary.md` |
+| System 1 | **0 of 10** escalations across 18 claim runs were the model's decision. The backstop in `run.py` raised all 10. The model asked the claimant in prose instead of calling `request_clarification` | `escalations.jsonl`, `evidence/system1/diagnostics/final_text.md` |
+| System 1 | Sonnet 4.6 behaves the same (4/4 backstop escalations) at 3.5× the cost | `evidence/system1/model-compare/` |
+| System 2 | **38,708 → 16,936 tokens (−56.25 %)**, model-authoritative counter. Eval **6/6**. Control without case facts: **Q6 regresses** | `evidence/system2/run/budget.json`, `eval*.jsonl` |
+| System 2 | case facts top / middle / stripped: 6/6 · 6/6 · 5/6, so no position effect at ~17k tokens | `evidence/system2/experiments/position_experiment.md` |
 | System 3 | validator **`OK`**, exit 0. 3 of 3 deliberate config breakages caught (exit 1) | `evidence/system3/validator.log`, `break_on_purpose.md` |
 | System 4 | **17 of 40** defects reach the prompt, via `SEARCH defects USING INDEX idx_defects_ts` | `evidence/system4/sql_slice.md` |
 | System 4 | `hot_state.json` = **965 bytes** of a 5,120-byte budget (19 %) | `evidence/system4/hot_state_size.txt` |
-| System 4 | fork path: **6 of 6** isolation checks pass. Base hot state hash unchanged through fork + merge | `evidence/system4/fork_demo.md` |
-| System 4 | recovery: 30 min → `resume`, 31 min → `fresh` | `evidence/system4/recovery_demo.md` |
-
-After `make run`, `evidence/METRICS.md` lists every number the brief cites, including System 1 outcomes, turns and cost, and System 2's token reduction and eval scores.
+| System 4 | fork path: **6 of 6** isolation checks pass. Recovery: 30 min → `resume`, 31 min → `fresh` | `evidence/system4/fork_demo.md`, `recovery_demo.md` |
+| System 4 live | Sonnet 4.6's report hits `max_tokens` before the JSON block (even at 4096). The pipeline silently writes a degraded state | `evidence/system4/live/diagnose.md` |
 
 ---
 
@@ -217,7 +220,7 @@ Design decisions:
 - **Work copies instead of running in place.** Runs write `runs/` and `data/` next to the code. `setup_all.sh` rsyncs each `solution/` into `work/systemN/`, so the pinned checkout never gets dirty and `make clean && make setup` always starts from a known state.
 - **One venv per system.** System 1 pins `anthropic==0.39.0`, System 2 pins `anthropic==0.69.0`. They cannot share an environment.
 - **Every log identifies its system.** Each evidence file starts with a header: system name, source path, upstream commit, Python version, host and UTC time. The rubric asks for this explicitly.
-- **A brief that cannot drift from the evidence.** The reviewer cross-checks cited numbers against the artifacts. So the answers are written once in `brief/reflection-brief.tmpl.md` with placeholders such as `{{s2.pct}}`, and `make_brief.py` fills them from the actual files. Anything not yet run renders as `⟦pending: make systemN⟧`, never as a made-up number. A few sentences change with the outcome. For example, if the model routes the unknown-policy claim instead of escalating it, the brief says so and names the missing guard.
+- **A brief that cannot drift from the evidence.** The reviewer cross-checks cited numbers against the artifacts. So the answers are written once in `brief/reflection-brief.tmpl.md` with placeholders such as `{{s2.pct}}`, and `make_brief.py` fills them from the actual files. Anything not yet run renders as `⟦pending: make systemN⟧`, never as a made-up number. A few sentences change with the outcome. For example, if the model routes the unknown-policy claim instead of escalating it, the brief says so and names the missing guard. The prose itself describes the behavior of the 2026-12-08 runs. After a re-run with another model the numbers update automatically, but the sentences need proofreading.
 - **No secrets, no local paths in git.** `.env` is ignored. Logs pass through `scrub`, which replaces the repo root and `$HOME`.
 - **Offline first.** Everything that can run without the API runs in CI on every push.
 
@@ -322,31 +325,42 @@ The rubric lists five "stand out" suggestions. All five are covered, plus a few 
 | *extra* CI | every push rebuilds all offline evidence on Python 3.10 and 3.12 | no |
 | *extra* crash-recovery table | real manifests fed to `recovery.decide()` around the 30-minute boundary | no |
 | *extra* rule-matching simulation | which rule loads for which real file, computed with the project's own matcher | no |
+| *extra* diagnostics | `system1_extras.py final-text` records what the model said when it stopped without a terminal tool. `system4_extras.py live-diagnose` records `stop_reason` and the JSON block of the live reply | yes |
 | *extra* self-filling brief | `make_brief.py` + template; `METRICS.md` as the single source of cited numbers | no |
 
 ---
 
 ## Findings: what did not behave as documented
 
-Real issues I hit while building the evidence. They are written up in brief Q19/Q20.
+Real issues I hit while building the evidence. They are written up in the brief (Q7, Q15, Q17, Q19, Q20).
 
 1. **System 4 without `--since` analyzes nothing.** The capstone README's command has no `--since`, and the default window is "the last 8 hours". The fixtures are from March/April 2026, so the shift sees **0 defects** and still prints a confident summary of 5 capacitor defects (`evidence/system4/pitfall_no_since.log`). The project page's `--since 2026-04-01T00:00:00Z` gives the expected 17.
 2. **The recorded response is not grounded in the input.** Even with the correct window, the offline summary cites lot `2026-0430-B` and same-day defects that are not in the 17-row slice. The pipeline writes the model's proposal into the hot state unchecked. A deterministic grounding check before `write_atomic` would catch this (brief Q20).
 3. **`pytest -v` prints no test names in System 1.** Its `pyproject.toml` sets `addopts = "-ra -q"`, and `-q` cancels `-v`. `test_all.sh` uses `-o addopts=-ra`, so every log lists all tests by name.
 4. **README drift.** The capstone README says System 1 has 29 tests. The suite has 30, including `test_run_backstop.py`. The project page's 30 is correct.
+5. **The model never escalates by itself.** Across 18 System 1 claim runs on Haiku 4.5 and Sonnet 4.6, every one of the 10 escalations came from the deterministic backstop. The model gathers facts, then asks the claimant a question *in plain text* and ends its turn, although the prompt says the claimant can only be reached through `request_clarification`. The README sample expects 7 routed / 1 escalated; I got 4 / 4 on both models. The backstop does its job: no claim is lost. But claims that needed one answer, like the kitchen fire, go to a human (brief Q15, Q20).
+6. **Truncated replies are accepted silently.** System 4's `AnthropicClaudeClient` discards `stop_reason`. Live, Sonnet 4.6 writes a report longer than `max_tokens=1024` (and longer than 4096), the `json` block never arrives, and `run_shift` writes a hot state with 0 alerts and a meaningless summary line. System 1's loop raises `UnexpectedStopReason` in the same situation, and a test guarantees it (brief Q17).
+7. **Substring grading has blind spots.** System 2's Q5 passes because the answer contains "prorated", but the answer says "yes" where the context says the refund is only queued (brief Q7).
+8. **A default model was retired.** System 4's default `claude-sonnet-4-5-20250929` returns 404. The live run uses `claude-sonnet-4-6` through `CLAUDE_MODEL`, without code changes.
 
 ---
 
 ## Cost
 
-| Run | Estimate |
-|---|---|
-| System 1, 8 claims, Haiku 4.5 | ≈ $0.05–0.20 |
-| System 2, build + 8 eval calls, Haiku 4.5 | ≈ $0.10–0.30 |
-| System 3, System 4 offline, all tests | $0 |
-| `make experiments` (Sonnet comparison, 2 hard claims, 18 eval calls, 1 live shift) | ≈ $0.50–1.50 |
+Actual spend for every API run in this repo, estimated from the token counts in the artifacts with System 1's own price table:
 
-The project page's "about $1–5 total" is the upper bound. After a run, `reflection-brief.md` shows the actual spend, computed from the token counts in the artifacts.
+| Run | Cost |
+|---|---:|
+| System 1, 8 claims, Haiku 4.5 | $0.128 |
+| System 2, build + 8 eval calls, Haiku 4.5 | $0.208 |
+| System 1 on Sonnet 4.6 (comparison) | $0.442 |
+| System 1, two hard claims | $0.021 |
+| System 2 position experiment (18 eval calls) | $0.314 |
+| System 4 live shift + diagnostics (not metered) | a few cents |
+| System 3, System 4 offline, all tests | $0 |
+| **Total** | **≈ $1.15** |
+
+The required part (systems 1 and 2) cost about $0.34. The project page's "about $1–5 total" is the upper bound.
 
 ---
 

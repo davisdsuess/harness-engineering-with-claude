@@ -6,6 +6,10 @@ Subcommands (all offline, no API key needed):
                  plus SQLite's EXPLAIN QUERY PLAN proving the ts index is used.
   recovery-demo  Feeds synthetic crash manifests to shift_monitor.recovery.decide()
                  to show the resume-vs-fresh boundary at the 30-minute threshold.
+  live-diagnose  (needs ANTHROPIC_API_KEY) Builds the exact prompt run_shift builds, sends it
+                 with the production client's settings (max_tokens=1024) and records
+                 stop_reason, output tokens and whether the reply contains the ```json
+                 hot-state block the pipeline parses. One API call.
   fork-demo      Exercises the fork path end to end: two competing hypotheses about
                  the capacitor-bank-C-7 cluster, each in its own fork with its own
                  hot state and scratchpad, then proves isolation (hashes, line
@@ -267,6 +271,57 @@ def cmd_fork_demo(args: argparse.Namespace) -> int:
     return 0 if all(checks.values()) else 1
 
 
+# ----------------------------------------------------------------------- live-diagnose
+def cmd_live_diagnose(args: argparse.Namespace) -> int:
+    import os
+
+    from anthropic import Anthropic
+
+    from shift_monitor.client import AnthropicClaudeClient
+    from shift_monitor.pipeline import JSON_FENCE_RE, build_rich_prompt, gather_new_defects
+
+    prod = AnthropicClaudeClient()  # same model / max_tokens resolution as the live run
+    model = args.model or prod.model
+    warm = WarmStore(Path(args.warm_db))
+    hot = HotState(recent_defect_hashes=[], current_shift_summary="(no prior shift)",
+                   active_alerts=[], threshold_statuses={})
+    defects = gather_new_defects(warm, args.since, limit=50)
+    prompt = build_rich_prompt(role="quality engineer", hot_state=hot, new_defects=defects)
+
+    def call(max_tokens: int) -> tuple[str, str, int]:
+        resp = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"]).messages.create(
+            model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
+        text = "".join(b.text for b in resp.content if b.type == "text")
+        return resp.stop_reason, text, resp.usage.output_tokens
+
+    rows = []
+    for mt in (prod.max_tokens, args.retry_max_tokens):
+        stop, text, out_tok = call(mt)
+        rows.append((mt, stop, out_tok, bool(JSON_FENCE_RE.search(text)), text))
+
+    lines = [
+        "# System 4 diagnostic: does the live reply contain the hot-state JSON block?",
+        "",
+        f"Model `{model}`, prompt = `pipeline.build_rich_prompt` over {len(defects)} defects since `{args.since}`.",
+        "`AnthropicClaudeClient` returns only the text, so `run_shift` never sees `stop_reason`.",
+        "",
+        "| max_tokens | stop_reason | output tokens | ```json block present | parsed by pipeline |",
+        "|---:|---|---:|:-:|:-:|",
+        *[f"| {mt}{' (production default)' if mt == prod.max_tokens else ''} | `{st}` | {ot} | {'yes' if js else 'no'} | {'yes' if js else 'no, falls back to first line'} |"
+          for mt, st, ot, js, _ in rows],
+        "",
+        f"## Last 400 characters at max_tokens={rows[0][0]}",
+        "",
+        "```",
+        rows[0][4][-400:],
+        "```",
+        "",
+    ]
+    Path(args.out).write_text("\n".join(lines))
+    print("\n".join(lines))
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="system4_extras")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -281,8 +336,15 @@ def main() -> int:
     f.add_argument("--data-dir", default="data")
     f.add_argument("--warm-db", default="data/warm.sqlite")
     f.add_argument("--out", required=True)
+    d = sub.add_parser("live-diagnose")
+    d.add_argument("--warm-db", default="data/warm.sqlite")
+    d.add_argument("--since", default="2026-04-01T00:00:00Z")
+    d.add_argument("--model", default=None)
+    d.add_argument("--retry-max-tokens", type=int, default=4096)
+    d.add_argument("--out", required=True)
     args = p.parse_args()
-    return {"sql-slice": cmd_sql_slice, "recovery-demo": cmd_recovery_demo, "fork-demo": cmd_fork_demo}[args.cmd](args)
+    return {"sql-slice": cmd_sql_slice, "recovery-demo": cmd_recovery_demo, "fork-demo": cmd_fork_demo,
+            "live-diagnose": cmd_live_diagnose}[args.cmd](args)
 
 
 if __name__ == "__main__":

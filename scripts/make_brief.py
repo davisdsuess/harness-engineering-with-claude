@@ -170,6 +170,10 @@ def s1_metrics(m: dict[str, Any]) -> None:
             "turns": feat["turns"],
             "tool_turns": tool_turns_str(feat),
             "outcome": feat["outcome"],
+            "outcome_phrase": (
+                f"was routed as `{feat['claim_type']}`/`{feat['severity']}`" if feat["outcome"] == "routed" else
+                ("was escalated by the deterministic backstop" if feat_id in run["backstop"] else f"ended `{feat['outcome']}`")
+            ),
             "claim_type": feat["claim_type"],
             "severity": feat["severity"],
             "input_tokens": feat["input_tokens"],
@@ -184,6 +188,14 @@ def s1_metrics(m: dict[str, Any]) -> None:
                 "In my run the model did not ask a clarifying question here; it committed from the opening facts."
             ),
         },
+        "claim07_sentence": (
+            (f"went to `{claims['claim_07_tree_falls_on_car']['claim_type']}`. The prompt's `auto` definition explicitly includes "
+             "\"a tree falling on a parked car owned by the policyholder\"."
+             if claims["claim_07_tree_falls_on_car"]["outcome"] == "routed" else
+             "never reached a classification in run " f"`{run['run_id']}`" ": the model stopped before `classify_claim` and the "
+             "backstop escalated it, so the descriptions never got the chance to decide it.")
+            if "claim_07_tree_falls_on_car" in claims else ""
+        ),
         "longest": {"claim": max(claims, key=lambda k: claims[k]["turns"]), "turns": longest["turns"]},
         "cap": cap,
         "cap_truncated": len(truncated),
@@ -191,6 +203,13 @@ def s1_metrics(m: dict[str, Any]) -> None:
         "clarified": ", ".join(f"`{c}`" for c in clar_claims) or "none",
         "clarified_n": len(clar_claims),
         "backstop_n": len(run["backstop"]),
+        "backstop_list": ", ".join(f"`{c}`" for c in run["backstop"]) or "none",
+        "routed_match": sum(
+            1 for cid, c in claims.items()
+            if c["outcome"] == "routed" and cid in expected
+            and c["claim_type"] == expected[cid].get("expected_type") and c["severity"] == expected[cid].get("expected_severity")
+        ),
+        "model_escalated_n": run["escalated"] - len(run["backstop"]),
         "backstop_sentence": (
             "The deterministic backstop never fired: every claim reached a terminal tool on its own."
             if not run["backstop"] else
@@ -207,7 +226,8 @@ def s1_metrics(m: dict[str, Any]) -> None:
                f", but the model picked a different type/severity than the fixture for {', '.join(f'`{c}`' for c in sorted(set(type_mismatch + sev_mismatch)))}")
             + "."
             if not mismatches else
-            f"{', '.join(f'`{c}`' for c in mismatches)} ended differently than its fixture expects (see `summary.md`)."
+            f"{', '.join(f'`{c}`' for c in mismatches)} ended differently than "
+            + ("its fixture expects" if len(mismatches) == 1 else "their fixtures expect") + " (see `summary.md`)."
         ),
         "c": {
             cid: {
@@ -241,6 +261,8 @@ def s1_metrics(m: dict[str, Any]) -> None:
             "total_cost": fmt_usd(comp["total_cost"]),
             "diff_claims": ", ".join(f"`{c}`" for c in diffs) or "none",
             "clarified_n": sum(1 for c in comp["claims"].values() if c["clarifications_asked"] > 0),
+            "backstop_n": len(comp["backstop"]),
+            "model_escalated_n": comp["escalated"] - len(comp["backstop"]),
         }
         m["_spend"].append(("System 1 model comparison", comp["total_cost"]))
         m["_models"].add(comp["model"])
@@ -262,18 +284,65 @@ def s1_metrics(m: dict[str, Any]) -> None:
                 "tool_turns": tool_turns_str(c),
                 "reason": r["escalation_reasons"].get(sub.name, ""),
                 "cost": fmt_usd(r["total_cost"]),
+                "by": "the deterministic backstop" if sub.name in r["backstop"] else "the model itself",
             }
             if sub.name == "xtra_02_unknown_policy":
-                out[sub.name]["verdict"] = (
-                    "It escalated instead of routing a claim against a policy that does not exist."
-                    if c["outcome"] == "escalated" else
-                    "It still routed the claim although the policy does not exist. The structured error stopped blind "
-                    "retries, but nothing in code blocks routing without a valid policy, a gap I would close with a guard "
-                    "in `_t_route_to_adjuster`."
-                )
+                if c["outcome"] == "escalated" and sub.name in r["backstop"]:
+                    verdict = ("It did not retry blindly, but it did not call `escalate_to_human` either: it ended its turn "
+                               "and the backstop in `run.py` escalated the claim.")
+                elif c["outcome"] == "escalated":
+                    verdict = "It escalated by itself instead of routing a claim against a policy that does not exist."
+                else:
+                    verdict = ("It still routed the claim although the policy does not exist. The structured error stopped blind "
+                               "retries, but nothing in code blocks routing without a valid policy, a gap I would close with a guard "
+                               "in `_t_route_to_adjuster`.")
+                out[sub.name]["verdict"] = verdict
             m["_spend"].append((f"System 1 {sub.name}", r["total_cost"]))
         if out:
             m["s1"]["bop"] = out
+
+    # ---- across all System 1 runs (main + comparison + hard claims)
+    all_runs = [x for x in (run, comp) if x]
+    if bop.exists():
+        all_runs += [x for x in (parse_s1_run(p) for p in sorted(bop.iterdir()) if p.is_dir()) if x]
+    claim_runs = [(cid, x["model"], c) for x in all_runs for cid, c in x["claims"].items()]
+    esc_total = sum(1 for _, _, c in claim_runs if c["outcome"] == "escalated")
+    bs_total = sum(len(x["backstop"]) for x in all_runs)
+    worst = max(claim_runs, key=lambda t: t[2]["turns"])
+    m["s1"]["all"] = {
+        "claim_runs": len(claim_runs),
+        "escalations": esc_total,
+        "backstop": bs_total,
+        "model_escalations": esc_total - bs_total,
+        "min_turns": min(c["turns"] for _, _, c in claim_runs),
+        "max_turns": worst[2]["turns"],
+        "max_claim": worst[0],
+        "max_model": worst[1],
+        "cap_truncated": sum(1 for _, _, c in claim_runs if c["turns"] > cap),
+        "max_tokens_stops": sum(1 for _, _, c in claim_runs if "max_tokens" in c["stop_seq"]),
+    }
+
+    diag = read(EV / "system1" / "diagnostics" / "final_text.md")
+    if diag:
+        blocks = re.split(r"^## `([^`]+)`", diag, flags=re.M)
+        dd = {}
+        for name, body in zip(blocks[1::2], blocks[2::2]):
+            outcome = re.search(r"outcome: \*\*(\w+)\*\*", body)
+            quote = " ".join(ln[2:] for ln in body.splitlines() if ln.startswith("> ") and "?" in ln)
+            dd[name] = {
+                "outcome": outcome.group(1) if outcome else "?",
+                "backstop": "deterministic backstop" in body,
+                "question": quote.strip("* ")[:220],
+            }
+        m["s1"]["diag"] = dd
+        if "claim_07_tree_falls_on_car" in dd and "claim_07_tree_falls_on_car" in claims:
+            a, b = claims["claim_07_tree_falls_on_car"]["outcome"], dd["claim_07_tree_falls_on_car"]["outcome"]
+            m["s1"]["variance_sentence"] = (
+                f"The same fixture is not even stable on the same model: `claim_07_tree_falls_on_car` ended `{a}` in run "
+                f"`{run['run_id']}` and `{b}` when re-run for `system1/diagnostics/final_text.md`."
+                if a != b else
+                f"Re-running `claim_07_tree_falls_on_car` for `system1/diagnostics/final_text.md` reproduced `{a}`."
+            )
 
 
 # ------------------------------------------------------------------------ System 2
@@ -348,6 +417,14 @@ def s2_metrics(m: dict[str, Any]) -> None:
         "control_rows": control_rows,
         "eval_rows": "\n".join(f"| {r['question_id']} | {'PASS' if r['passed'] else 'FAIL'} | `{r['expected_fragment']}` | {ans(r)} |" for r in ev),
         "q6_full_answer": ans(full_by_q["Q6"]) if "Q6" in full_by_q else "?",
+        "q5_answer": ans(full_by_q["Q5"]) if "Q5" in full_by_q else "?",
+        "q5_caveat": (
+            "One caveat about the scoring: Q5 counts as passed because the answer contains `prorated`, but it opens with "
+            "\"yes\", although the subscription summary says the refunds were only \"initiated and queued\" (5–7 business "
+            "days). Substring grading cannot tell a right answer from a wrong one that uses the right word."
+            if "Q5" in full_by_q and full_by_q["Q5"]["passed"] and re.search(r"\byes\b", full_by_q["Q5"]["model_answer"], re.I)
+            and not re.search(r"not yet|hasn't|has not", full_by_q["Q5"]["model_answer"], re.I) else ""
+        ),
         "cf_input_tokens": cf_call.get("input_tokens", "?"),
         "spend": fmt_usd(spend),
         "vs_readme": (
@@ -358,6 +435,10 @@ def s2_metrics(m: dict[str, Any]) -> None:
     m.setdefault("_spend", []).append(("System 2", spend))
     m.setdefault("_models", set()).add(model)
 
+    pos_tokens = [r for f in sorted((EV / "system2" / "experiments").glob("eval_*.jsonl")) for r in jsonl(f)]
+    if pos_tokens:
+        m["_spend"].append(("System 2 position experiment", estimate_cost_usd(
+            model, sum(r.get("input_tokens", 0) for r in pos_tokens), sum(r.get("output_tokens", 0) for r in pos_tokens))))
     pos = read(EV / "system2" / "experiments" / "position_experiment.md")
     if pos:
         rows = {ln.split("|")[1].strip(): ln.split("|")[-2].strip() for ln in pos.splitlines() if re.match(r"^\| (full|middle|stripped) ", ln)}
@@ -426,6 +507,20 @@ def s4_metrics(m: dict[str, Any]) -> None:
             "model": lmodel.group(1) if lmodel else "?",
         }
         m.setdefault("_models", set()).add(m["s4"]["live"]["model"])
+        hs = read(EV / "system4" / "live" / "hot_state.json")
+        if hs:
+            j = json.loads(hs)
+            m["s4"]["live"]["alerts"] = len(j.get("active_alerts", []))
+            m["s4"]["live"]["thresholds"] = len(j.get("threshold_statuses", {}))
+        dg = read(EV / "system4" / "live" / "diagnose.md")
+        if dg:
+            rows = re.findall(r"^\| (\d+)[^|]*\| `(\w+)` \| (\d+) \| (yes|no) \|", dg, re.M)
+            if rows:
+                m["s4"]["live"]["diag_stop"] = rows[0][1]
+                m["s4"]["live"]["diag_json"] = rows[0][3]
+                m["s4"]["live"]["diag_retry_tokens"] = rows[-1][0]
+                m["s4"]["live"]["diag_retry_stop"] = rows[-1][1]
+                m["s4"]["live"]["diag_retry_json"] = rows[-1][3]
 
 
 # ------------------------------------------------------------------------- render
@@ -491,7 +586,7 @@ def main() -> int:
         "models": ", ".join(f"`{x}`" for x in models) if models else "none yet (only offline systems have run)",
         "spend": (
             f"≈ {fmt_usd(sum(c for _, c in spend))} estimated from token counts ("
-            + ", ".join(f"{n} {fmt_usd(c)}" for n, c in spend) + "); System 3 and the offline System 4 run cost $0"
+            + ", ".join(f"{n} {fmt_usd(c)}" for n, c in spend) + "). Not metered by the runners: the live System 4 shift and the two diagnostic scripts (a few cents). System 3 and the offline System 4 run cost $0"
             if spend else "$0 so far (System 3 and the offline System 4 run need no API)"
         ),
         "author": os.environ.get("BRIEF_AUTHOR", "⟦your name⟧"),
