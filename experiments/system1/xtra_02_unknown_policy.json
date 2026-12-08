@@ -1,0 +1,13 @@
+{
+  "claim_id": "xtra_02_unknown_policy",
+  "policy_id": "POL-9999",
+  "initial_message": "Hail last night dented the hood and roof of my car, it was parked on the street. Maybe $1,500 of damage. My policy is POL-9999.",
+  "clarification_responses": {
+    "policy": "That is the number on my card, POL-9999. I don't have another one."
+  },
+  "expected_outcome": "escalated",
+  "expected_type": "auto",
+  "expected_severity": "low",
+  "ambiguous": false,
+  "experiment_note": "The claim itself is easy (auto, low), but lookup_policy returns a structured permanent error (is_error=true, is_retryable=false). This shows whether the agent reads error_category/is_retryable and escalates as a policy issue instead of retrying blindly."
+}

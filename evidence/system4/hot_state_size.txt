@@ -1,0 +1,4 @@
+data/hot_state.json: 965 bytes
+budget (shift_monitor/state.py HOT_STATE_BYTE_BUDGET): 5120 bytes
+headroom: 4155 bytes (19% of budget used)
+scratchpad lines after run: 1

@@ -1,0 +1,19 @@
+################################################################################
+# System 4: Multi-Shift Quality Monitoring (Layer 3 orchestration)
+# Evidence : pitfall: run-shift without --since (default = 8h ago)
+# Source   : upstream/Build a Multi-Shift Quality Monitoring System with Claude Orchestration/04-fork-scratchpad/solution
+# Commit   : b929b84 (udacity/cd15315-Claude-AI-Engineer-Harness-Engineering)
+# Work dir : work/system4
+# Python   : 3.13.0
+# Host     : Darwin arm64
+# When     : 2026-12-08T14:21:40Z
+################################################################################
+
+$ python -m shift_monitor run-shift --shift C --warm-db <copy> --recorded-response fixtures/recorded_responses/shift_C_2026-04-30.json
+
+shift C: 0 new defects
+Shift C 2026-04-30: 3 high + 2 medium defects on capacitor-bank-C-7, all from lot 2026-0430-B (DAR 0.39, ESR ~19 mOhm); 1 low VP-4 vent squeal (repeat). Lot quarantine recommended.
+
+# The fixtures are dated March/April 2026, so an 8-hour window selects 0 rows,
+# yet the recorded response still reports 5 capacitor defects: offline mode replays
+# the same text whatever the prompt contains.

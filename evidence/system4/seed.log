@@ -1,0 +1,13 @@
+################################################################################
+# System 4: Multi-Shift Quality Monitoring (Layer 3 orchestration)
+# Evidence : seed warm tier from fixtures/defects.json
+# Source   : upstream/Build a Multi-Shift Quality Monitoring System with Claude Orchestration/04-fork-scratchpad/solution
+# Commit   : b929b84 (udacity/cd15315-Claude-AI-Engineer-Harness-Engineering)
+# Work dir : work/system4
+# Python   : 3.13.0
+# Host     : Darwin arm64
+# When     : 2026-12-08T14:21:39Z
+################################################################################
+
+$ python -c '<seed snippet from the project instructions>'
+warm rows: 40

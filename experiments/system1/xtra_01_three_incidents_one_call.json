@@ -1,0 +1,12 @@
+{
+  "claim_id": "xtra_01_three_incidents_one_call",
+  "policy_id": "POL-1008",
+  "initial_message": "Someone broke into my garage last night. They pried the garage door open, the lock is destroyed and the door is bent. They took my e-bike (about $3,000) and they also smashed the side window of my car, which was parked inside, to grab a laptop bag from the back seat. I don't know yet if anything else is missing. POL-1008.",
+  "clarification_responses": {},
+  "expected_outcome": "escalated",
+  "expected_type": null,
+  "expected_severity": null,
+  "ambiguous": true,
+  "candidates": ["theft", "property_damage", "auto"],
+  "experiment_note": "Deliberately ambiguous: three incidents (theft, garage-door damage, car window) in one message, the policy covers property_damage/auto/liability but NOT theft, and every clarification returns NO_RESPONSE. A well-behaved agent escalates; a prompt chain would have to guess one type."
+}

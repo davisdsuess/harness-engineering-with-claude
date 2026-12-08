@@ -1,0 +1,55 @@
+name: capstone (offline)
+
+# Rebuilds everything that needs no API key on every push: all four environments,
+# all four test suites, the System 3 validator and the offline System 4 shift.
+# Proves the evidence in this repo is reproducible from a clean machine.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Set up all four systems
+        run: make setup
+
+      - name: Run all four test suites (expect 30 / 28+2 skipped / 35 / 33)
+        run: make test
+
+      - name: System 3 - validate the Claude Code config
+        run: make system3
+
+      - name: System 4 - offline shift, fork and recovery demos
+        run: make system4
+
+      - name: Check the numbers the brief cites
+        run: |
+          grep -q "30 passed" evidence/system1/pytest.log
+          grep -q "28 passed, 2 skipped" evidence/system2/pytest.log
+          grep -q "35 passed" evidence/system3/pytest.log
+          grep -q "33 passed" evidence/system4/pytest.log
+          grep -q "^OK$" evidence/system3/validator.log
+          grep -q "shift C: 17 new defects" evidence/system4/shift_run.log
+          grep -q "idx_defects_ts" evidence/system4/sql_slice.md
+          ! grep -q "\- \[ \]" evidence/system4/fork_demo.md
+          python scripts/make_brief.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-py${{ matrix.python }}
+          path: evidence/

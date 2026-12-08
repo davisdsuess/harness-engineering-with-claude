@@ -1,0 +1,37 @@
+################################################################################
+# System 3: E-Commerce Team Claude Code Config (CLAUDE.md hierarchy, rules, command, skill)
+# Evidence : environment setup (pip install -e ".[dev]")
+# Source   : upstream/Configure Claude Code for a Multi-Surface Monorepo Team/04-plan-mode-and-explore-decision-doc/solution
+# Commit   : b929b84 (udacity/cd15315-Claude-AI-Engineer-Harness-Engineering)
+# Work dir : work/system3
+# Python   : 3.13.0
+# Host     : Darwin arm64
+# When     : 2026-12-08T14:21:25Z
+################################################################################
+
+  /private/var/folders/5w/h4z5hq9j70s0kq9njbq1fktc0000gn/T/pip-build-env-7tg4mjn4/overlay/lib/python3.13/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+
+# Installed packages (pip freeze)
+ast_serialize==0.13.1
+iniconfig==2.3.1
+librt==0.17.0
+mypy==2.4.1
+mypy_extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+PyYAML==6.0.4
+ruff==0.17.6
+types-PyYAML==6.0.12.20261206
+typing_extensions==4.16.0

@@ -1,0 +1,56 @@
+{
+  "tests": {
+    "system1": {
+      "passed": 30,
+      "skipped": 0,
+      "line": "30 passed in 0.25s"
+    },
+    "system2": {
+      "passed": 28,
+      "skipped": 2,
+      "line": "28 passed, 2 skipped in 0.30s"
+    },
+    "system3": {
+      "passed": 35,
+      "skipped": 0,
+      "line": "35 passed in 0.11s"
+    },
+    "system4": {
+      "passed": 33,
+      "skipped": 0,
+      "line": "33 passed in 0.19s"
+    }
+  },
+  "s3": {
+    "validator": "OK",
+    "exit": "0",
+    "imports": 4,
+    "rules": 3,
+    "breaks_caught": 3
+  },
+  "s4": {
+    "slice": 17,
+    "total": 40,
+    "slice_pct": "42.5%",
+    "plan": "SEARCH defects USING INDEX idx_defects_ts (ts>?)",
+    "hot_bytes": 965,
+    "hot_pct": "19%",
+    "hot_tokens": 254,
+    "summary": "Shift C 2026-04-30: 3 high + 2 medium defects on capacitor-bank-C-7, all from lot 2026-0430-B (DAR 0.39, ESR ~19 mOhm); 1 low VP-4 vent squeal (repeat). Lot quarantine recommended.",
+    "fork_bytes": "1012",
+    "base_sha": "110086f286fa379d",
+    "pad_before": "1",
+    "pad_after_fork": "1",
+    "pad_after_merge": "5",
+    "fork_checks": "6/6",
+    "pitfall_count": "0"
+  },
+  "env": {
+    "os": "Darwin 27.2.0 (arm64)",
+    "python": "3.13.0",
+    "models": "none yet (only offline systems have run)",
+    "spend": "$0 so far (System 3 and the offline System 4 run need no API)",
+    "author": "⟦your name⟧",
+    "date": "2026-12-08"
+  }
+}
