@@ -41,6 +41,17 @@ README_SAMPLE_S2 = {"baseline": 47144, "assembled": 20350, "pct": 56.83, "active
 
 
 # --------------------------------------------------------------------------- helpers
+def env_file_value(key: str) -> str | None:
+    """Read one non-secret setting from .env (the scripts source it; plain `python` does not)."""
+    env = ROOT / ".env"
+    if not env.exists():
+        return None
+    for ln in env.read_text(encoding="utf-8").splitlines():
+        if ln.startswith(f"{key}="):
+            return ln.split("=", 1)[1].strip().strip('"').strip("'") or None
+    return None
+
+
 def read(p: Path) -> str | None:
     return p.read_text(encoding="utf-8") if p.exists() else None
 
@@ -589,7 +600,7 @@ def main() -> int:
             + ", ".join(f"{n} {fmt_usd(c)}" for n, c in spend) + "). Not metered by the runners: the live System 4 shift and the two diagnostic scripts (a few cents). System 3 and the offline System 4 run cost $0"
             if spend else "$0 so far (System 3 and the offline System 4 run need no API)"
         ),
-        "author": os.environ.get("BRIEF_AUTHOR", "⟦your name⟧"),
+        "author": os.environ.get("BRIEF_AUTHOR") or env_file_value("BRIEF_AUTHOR") or "⟦your name⟧",
         "date": __import__("datetime").date.today().isoformat(),
     }
 

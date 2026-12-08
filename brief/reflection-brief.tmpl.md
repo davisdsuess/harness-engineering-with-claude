@@ -3,7 +3,7 @@
 **Name:** {{env.author}}
 **Date:** {{env.date}}
 
-Every answer cites at least one artifact from my own runs. Paths are relative to the submission root (`system1/` … `system4/`). The same files live under `evidence/` in the repository, and every number below is also listed in `METRICS.md`.
+Every answer cites at least one artifact from my own runs. Artifact paths such as `system1/run/summary.md` are relative to [`evidence/`](evidence/) in this repository (https://github.com/davisdsuess/harness-engineering-with-claude), and every number below is also listed in [`evidence/METRICS.md`](evidence/METRICS.md).
 
 **Environment**
 

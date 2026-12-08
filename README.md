@@ -13,10 +13,19 @@ git clone --recurse-submodules https://github.com/davisdsuess/harness-engineerin
 cd harness-engineering-with-claude
 make offline            # everything that needs no API key
 cp .env.example .env    # add ANTHROPIC_API_KEY
-make run brief package  # systems 1+2 against the API, render the brief, build the zip
+make run brief          # systems 1+2 against the API, render the brief
 ```
 
 It also does more than the assignment asks: GitHub Actions CI, a brief that fills itself in from the evidence, deliberate break-it experiments, a fork-path demo, a crash-recovery table, a model comparison and a "lost in the middle" position test. See [Beyond the assignment](#beyond-the-assignment).
+
+## For the reviewer
+
+This repository is my submission.
+
+- **Reflection brief:** [`reflection-brief.md`](reflection-brief.md)
+- **Evidence, one folder per system:** [`evidence/system1/`](evidence/system1/) · [`system2/`](evidence/system2/) · [`system3/`](evidence/system3/) · [`system4/`](evidence/system4/). Each has its `pytest.log` (30 / 30 / 35 / 33 passed) and the key run artifacts the brief cites.
+- **Every cited number:** [`evidence/METRICS.md`](evidence/METRICS.md)
+- **Where each rubric criterion is evidenced:** [table below](#where-each-rubric-criterion-is-evidenced)
 
 ---
 

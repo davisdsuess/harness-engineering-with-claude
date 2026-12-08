@@ -281,7 +281,7 @@
     "python": "3.13.0",
     "models": "`claude-haiku-4-5-20251001`, `claude-sonnet-4-6`",
     "spend": "≈ $1.1134 estimated from token counts (System 1 $0.1280, System 1 model comparison $0.4423, System 1 xtra_01_three_incidents_one_call $0.0127, System 1 xtra_02_unknown_policy $0.0085, System 2 $0.2080, System 2 position experiment $0.3139). Not metered by the runners: the live System 4 shift and the two diagnostic scripts (a few cents). System 3 and the offline System 4 run cost $0",
-    "author": "⟦your name⟧",
+    "author": "David Süß",
     "date": "2026-12-08"
   }
 }
